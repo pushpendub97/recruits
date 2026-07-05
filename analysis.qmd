@@ -1,0 +1,82 @@
+---
+title: "Recruits"
+author: "Pushpendu Biswas"
+format: html
+execute:
+  echo: false
+---
+
+```{r}
+#| message: false
+library(tidyverse)
+library(primer.tutorials)
+library(tidymodels)
+library(broom)
+library(marginaleffects)
+```
+
+## Introduction
+
+Welcome to the Recruits analysis document.
+This is a study of recruits to USMC this year. the data is from nhanes, what is the average height of sex - Male and Female, and how does it vary with age.
+We model height as a linear function of sex(Male - 1,Female - 0)
+Height is the quantity of interest
+
+## Height Distribution
+
+```{r}
+ggplot(recruits, aes(x = height, fill = sex)) +
+  geom_density(alpha = 0.5) +
+  labs(
+    title = "Distribution of Recruit Heights by Sex",
+    subtitle = "Overlapping density curves of male and female recruits",
+    x = "Height (cm)",
+    y = "Density",
+    fill = "Sex",
+    caption = "Source: primer.tutorials package"
+  )
+```
+
+USMC Recruits are selected to be physically fit. Hence the NHANES data, coming from general population,
+probably understates recruit heights.
+
+```{r}
+recruits |> count(sex)
+```
+
+```{r}
+linear_reg(engine = "lm") |> fit(height ~ age, data = recruits)
+```
+
+```{r}
+#| cache: true
+fit_recruits <- linear_reg() |> set_engine("lm") |> fit(height ~ sex, data = recruits)
+```
+
+```{r}
+tidy(fit_recruits, conf.int = TRUE)
+```
+
+```{r}
+predictions(fit_recruits)
+```
+
+```{r}
+plot_predictions(fit_recruits, condition = "sex", draw = FALSE) |> 
+  ggplot(aes(x = sex, y = estimate, ymin = conf.low, ymax = conf.high)) +
+  geom_pointrange(color = "steelblue", size = 1) +
+  theme_minimal() +
+  labs(
+    title = "Predicted Recruit Height by Sex",
+    subtitle = "On average, male recruits are estimated to be about 9 cm taller than female recruits",
+    x = "Sex",
+    y = "Predicted Height (cm)",
+    caption = "Source: NHANES via primer.tutorials"
+  )
+```
+
+
+
+
+
+
